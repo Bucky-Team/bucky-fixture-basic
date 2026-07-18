@@ -21,3 +21,16 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Step 5 fixture failure
+        run: |
+          echo "ERROR: deterministic Step 5 test failure"
+          exit 1
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Step 5 fixture lint failure
+        run: |
+          echo "ERROR: deterministic Step 5 lint failure"
+          exit 1
