@@ -4,20 +4,57 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Step 6 baseline scenario
+        required: true
+        default: success
+        type: choice
+        options:
+          - success
+          - fail-313
+          - no-baseline
 
 permissions:
   contents: read
 
 jobs:
   test:
+    name: test (python=${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Fail only the Python 3.13 baseline task
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          inputs.scenario == 'fail-313' &&
+          matrix.python-version == '3.13'
+        run: |
+          echo "2026-07-18T12:00:00Z ERROR regression at /home/runner/work/bucky-fixture-basic/calculator.py:42 sha=abc123def456"
+          exit 1
+
+  novel-task:
+    name: novel task without successful history
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.scenario == 'no-baseline'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Emit a failure with no matching success baseline
+        run: |
+          echo "2026-07-18T12:05:00Z ERROR cold-start failure at /home/runner/work/bucky-fixture-basic/new_task.py:91 sha=def456abc789"
+          exit 1
