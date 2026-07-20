@@ -1,0 +1,18 @@
+name: Lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: secondary lint failure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Emit a second workflow failure
+        run: |
+          echo "Step 9 demo: secondary workflow failure for aggregation"
+          exit 1
